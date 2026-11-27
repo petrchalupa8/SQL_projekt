@@ -259,7 +259,7 @@ cte_inflace AS (
 	ORDER BY rok
 )
 SELECT *
-FROM cte_inflace;
+FROM cte_inflace
 WHERE stav_inflace = 'ceny rostly výrazně rychleji než mzdy';
 	
 
