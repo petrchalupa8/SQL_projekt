@@ -299,7 +299,7 @@ cte_hdp_cz AS (
 		stat,	
 		rok,	
 		hdp,
-		LEAD(hdp) OVER (ORDER BY rok) AS hdp_dalsi_rok,
+		LAG(hdp) OVER (ORDER BY rok) AS hdp_minuly_rok,
 		populace,	
 		hdp_na_obyvatele
 	FROM t_petr_chalupa_project_sql_secondary_final tpcpssf
@@ -311,8 +311,8 @@ cte_rust_hdp AS (
 		stat,	
 		rok,	
 		hdp,
-		hdp_dalsi_rok,
-		(hdp_dalsi_rok / hdp) AS narust_hdp_dalsi_rok,
+		hdp_minuly_rok,
+		(hdp / hdp_minuly_rok) AS narust_hdp,
 		populace,	
 		hdp_na_obyvatele
 	FROM cte_hdp_cz
@@ -320,9 +320,11 @@ cte_rust_hdp AS (
 cte_spojeni_hdp_cen_mezd AS (
 	SELECT 
 		crh.rok,
-		crh.narust_hdp_dalsi_rok,
+		crh.narust_hdp,
 		cmn.mezirocni_narust_cena,
-		cmn.mezirocni_narust_mzda
+		cmn.mezirocni_narust_mzda,
+		LEAD(cmn.mezirocni_narust_cena) OVER (ORDER BY crh.rok) AS narust_cena_dalsi_rok,
+		LEAD(cmn.mezirocni_narust_mzda) OVER (ORDER BY crh.rok) AS narust_mzda_dalsi_rok
 	FROM cte_rust_hdp crh
 	JOIN cte_mezirocni_narust cmn
 		ON crh.rok = cmn.rok
